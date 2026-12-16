@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NoteNest - Register</title>
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="login-box">
+        <h1>☁ NoteNest</h1>
+        <p class="subtitle">Create your account</p>
+
+        <form id="registerForm">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="Enter your name" required />
+
+          <label for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            placeholder="Enter your email"
+            required
+          />
+
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Create a password"
+            required
+          />
+
+          <button type="submit">Register</button>
+        </form>
+
+        <p id="message"></p>
+
+        <p class="signup">
+          Already have an account?
+          <a href="index.html">Login</a>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      const registerForm = document.getElementById("registerForm");
+      const message = document.getElementById("message");
+
+      registerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        try {
+          const response = await fetch("/api/auth/register", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              name,
+              email,
+              password,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            message.textContent = data.message || "Registration failed";
+            message.style.color = "red";
+            return;
+          }
+
+          message.textContent = "Registration successful! Redirecting...";
+          message.style.color = "green";
+
+          registerForm.reset();
+
+          setTimeout(() => {
+            window.location.href = "index.html";
+          }, 1500);
+        } catch (error) {
+          message.textContent = "Cannot connect to the server.";
+          message.style.color = "red";
+        }
+      });
+    </script>
+  </body>
+</html>
